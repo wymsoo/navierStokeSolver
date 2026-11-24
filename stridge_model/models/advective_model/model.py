@@ -2,7 +2,7 @@ import numpy as np
 from format_report import write_2d_markdown_report, format_equation
 import sys; sys.path.append('../')
 import os
-from numerical_solver.models.operators.stagger import stagger_back
+from stagger import stagger_back
 import argparse
 import config
 import matplotlib.pyplot as plt
@@ -161,7 +161,7 @@ def load_case(output_directory, data_start, crop_t, crop_x, crop_y, fields=None)
 
     # instead of using t_slice, sample random points throughout the entire flow
     num_total_rows = ut.shape[0]
-    num_desired_rows = 1000            # Choose a manageable number of rows for regression
+    num_desired_rows = min(50,num_total_rows)            # Choose a manageable number of rows for regression
 
     row_indices = np.random.choice(min(num_total_rows,n_time), num_desired_rows, replace=False)
 
@@ -247,7 +247,7 @@ def build_v_ns_dict(u, v, vx, v_xx, vy, v_yy, p_y):
         'vv_y': v * vy,
         'v_xx': v_xx,
         'v_yy': v_yy,
-        'p_y': p_y,
+        'p_y': p_y
         # 'vp_y': v*p_y,
         # 'up_y': u*p_y,
         # 'vv_yy': v*v_yy

@@ -20,7 +20,7 @@ def run_experiment(flow, fx_ext, fy_ext, side=None):
     nx = 81
     ny = 81
     rho = 1
-    u_max = 1
+    u_max = 0.1
     viscosity = 100 # for lower Reynolds set smaller dt and larger epsilon in config.py
     dt = 0.0000001
 
@@ -35,7 +35,7 @@ def run_experiment(flow, fx_ext, fy_ext, side=None):
     # relaxation_time = 0.01  # Physical time to simulate after the transition
 
     base_dir = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-    experiment_root = Path(os.path.dirname(base_dir)) / "ns_solver" / "stridge_model" / "output_stokes_npz"
+    experiment_root = Path(os.path.dirname(base_dir)) / "ns_solver" / "stridge_model" / "models"/ "advective_model" / "output_stokes_npz"
     experiment_name = f"{flow}_Nx{nx}"
     if side is not None:
         experiment_name = f"{experiment_name}_side{side}"

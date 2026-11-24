@@ -42,6 +42,7 @@ def write_markdown_report(path, coefficients, descriptions, data_shape,
     }
     lhs = f"{velocity_label}_t"
     true_equation = [reference_coefficients.get(name, 0.0) for name in descriptions]
+    regression_samples = sum(int(np.prod(shape)) for shape in crop_shape)
     parameter_rows = [
         f"| {label} | `{name}` | `{value:.8e}` | {unit} |"
         for name, (value, unit, label) in parameters.items()
@@ -69,7 +70,7 @@ def write_markdown_report(path, coefficients, descriptions, data_shape,
         "|---|---:|",
         f"| Loaded field shape ${data_shape_labels}$ | `{data_shape}` |",
         f"| Regression field shape ${data_shape_labels}$ | `{crop_shape}` |",
-        f"| Regression samples | `{int(np.prod(crop_shape)):,}` |",
+        f"| Regression samples | `{regression_samples:,}` |",
         f"| Dictionary terms | `{len(descriptions)}` |",
         f"| First saved time index | `{data_start}` |",
         f"| Temporal crop at each boundary | `{crop_settings['t']}` layers |",

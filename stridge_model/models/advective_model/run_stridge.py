@@ -4,7 +4,7 @@ import os
 import sys; sys.path.append('../')
 import config
 import matplotlib.pyplot as plt
-from model_combined import find_run_directories, load_case, trainStridge
+from model import find_run_directories, load_case, trainStridge
 
 
 config.initialize_fluid_config() # initialize model
@@ -80,7 +80,8 @@ try:
     ax1.set_xscale("log")
     ax1.legend(["Training", "Validation"])
     u_loss_values = np.concatenate((train_loss, val_loss))
-    ax1.set_ylim(np.min(u_loss_values), np.max(u_loss_values))
+    median = float(np.median(u_loss_values))
+    ax1.set_ylim(np.min(u_loss_values), median)
     ax1.set_title("Training and Validation Loss of Weights for U field")
     ax1.set_xlabel("Tolerance")
     ax1.set_ylabel("Loss")

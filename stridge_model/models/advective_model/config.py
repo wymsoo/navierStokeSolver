@@ -23,8 +23,8 @@ def initialize_fluid_config():
 
     # Report metadata retained for compatibility with the report formatter.
     dt = 0.0000001
-    u_max = 1
-    v_max = 1
+    u_max = 0.1
+    v_max = 0.1
     Re = (rho * u_max * D) / viscosity
     Fx_ext = 0.0
     Fy_ext = 0.0
@@ -33,10 +33,10 @@ def initialize_fluid_config():
 def initialize_model_config(argv=None):
     parser = argparse.ArgumentParser(description="Identify Navier-Stokes terms from saved field snapshots.")
     parser.add_argument("--lam", type=float, default=1e-6)
-    parser.add_argument("--tol_min", type=float, default=1e-2)
-    parser.add_argument("--tol_max", type=float, default=0.15)
-    parser.add_argument("--num_tol", type=int, default=10)
-    parser.add_argument("--l0_penalty", type=float, default=1e-6)
+    parser.add_argument("--tol_min", type=float, default=1e-1)
+    parser.add_argument("--tol_max", type=float, default=5e+0)
+    parser.add_argument("--num_tol", type=int, default=100)
+    parser.add_argument("--l0_penalty", type=float, default=5e+0)
     parser.add_argument("--seed", type=int, default=0)
     parser.add_argument("--data_start", type=int, default=1)
     parser.add_argument(
@@ -48,7 +48,7 @@ def initialize_model_config(argv=None):
             # os.path.join(os.path.dirname(__file__), "one_dir_flow_output_npz"), # 1 directional flow
         ],
     )
-    parser.add_argument("--crop_t", type=int, default=2000, help="discard this many time layers from the end")
+    parser.add_argument("--crop_t", type=int, default=500, help="discard this many time layers from the end")
     parser.add_argument("--crop_y", type=int, default=2, help="discard this many spatial points near each wall")
     parser.add_argument("--crop_x", type=int, default=2, help="discard this many spatial points near each wall")
     parser.add_argument(

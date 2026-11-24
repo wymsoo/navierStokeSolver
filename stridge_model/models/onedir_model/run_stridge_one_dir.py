@@ -1,5 +1,4 @@
 import numpy as np
-
 from format_report import format_equation, write_markdown_report
 from config_1d import initialize_config
 from model_onedir import find_run_directories, load_case, trainStridge

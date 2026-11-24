@@ -27,6 +27,8 @@ class NavierStokesSolver2d:
         self.Fx_ext = config.Fx_ext
         self.Fy_ext = config.Fy_ext
         self.max_ts = config.max_ts
+        self.u_max = config.u_max
+        self.u_wall = config.u_max
         self.U = np.zeros((self.Nx - 1, self.Ny))      # u-velocity at x-faces
         self.V = np.zeros((self.Nx, self.Ny - 1))
         self.P = np.zeros((self.Nx-1,self.Ny-1))
@@ -77,7 +79,8 @@ class NavierStokesSolver2d:
         return
 
     # Adaptive Timesteps
-    def compute_timestep(self, dt_prev, u_wall=1.0, cfl=0.3):
+    def compute_timestep(self, dt_prev, u_wall=None, cfl=0.3):
+        u_wall=self.u_max
         # 1. Compute local velocity magnitudes
         u_mag = np.sqrt(self.U[:,:-1]**2 + self.V[:-1,:]**2)
         u_max = np.max(u_mag)
@@ -240,8 +243,10 @@ class LidCavitySolver(NavierStokesSolver2d):
     def set_boundary_condition(self,U,V):
         lenU = U.shape
         # Apply north and south boundaries for U
-        Unorth = (2.0 if self.side == "N" else 0.0) - U[:, -1].reshape((lenU[0], 1))
-        Usouth = (2.0 if self.side == "S" else 0.0) - U[:, 0].reshape((lenU[0], 1))
+        north_wall = -self.u_wall if self.side == "N" else 0.0
+        south_wall = self.u_wall if self.side == "S" else 0.0
+        Unorth = (2.0 * north_wall) - U[:, -1].reshape((lenU[0], 1))
+        Usouth = (2.0 * south_wall) - U[:, 0].reshape((lenU[0], 1))
         U = np.concatenate((Usouth, U), axis=1)
         U = np.concatenate((U, Unorth), axis=1)
         # Apply front and back boundaries for U
@@ -258,8 +263,10 @@ class LidCavitySolver(NavierStokesSolver2d):
         V = np.concatenate((V, Vnorth), axis=1)
         lenV = V.shape
         # Apply front and back boundaries for V
-        Veast = (2.0 if self.side == "E" else 0.0) - V[-1, :].reshape((1, lenV[1]))
-        Vwest = (2.0 if self.side == "W" else 0.0) - V[0, :].reshape((1, lenV[1]))
+        east_wall = self.u_wall if self.side == "E" else 0.0
+        west_wall = -self.u_wall if self.side == "W" else 0.0
+        Veast = (2.0 * east_wall) - V[-1, :].reshape((1, lenV[1]))
+        Vwest = (2.0 * west_wall) - V[0, :].reshape((1, lenV[1]))
         V = np.concatenate((Vwest, V), axis=0)
         V = np.concatenate((V, Veast), axis=0)
 
@@ -268,7 +275,8 @@ class LidCavitySolver(NavierStokesSolver2d):
 class FourMovingWalls(NavierStokesSolver2d):
     def __init__(self):
         super().__init__()
-    def set_boundary_condition(self,U,V,u_wall=-1.0):
+    def set_boundary_condition(self,U,V,u_wall=None):
+        u_wall=self.u_max
         # =========================================================
         # 1. HORIZONTAL VELOCITY (U)
         # =========================================================
@@ -316,14 +324,15 @@ class TwoMovingWalls(NavierStokesSolver2d):
         self.change_boundary_on_stop = False
         self.periodic_pressure_x = self.Fx_ext != 0 and self.Fy_ext == 0
         self.periodic_pressure_y = self.Fy_ext != 0 and self.Fx_ext == 0
-    def set_boundary_condition(self,U,V,u_wall=1.0):
+    def set_boundary_condition(self,U,V,u_wall=None):
+        u_wall=self.u_max
         lenU = U.shape
         Uwest = U[-1,:].reshape((1,lenU[1]))
         Ueast = U[0,:].reshape((1,lenU[1]))                            #periodic boundary conditions 
         U = np.concatenate((Uwest, U), axis=0)
         U = np.concatenate((U, Ueast), axis=0)
 
-        u_wall = 1.0
+        u_wall = self.u_max
         lenU = U.shape
         Unorth = -2.0 * u_wall - U[:, -1].reshape((lenU[0], 1))  # Moving Left (-u_wall)
         Usouth =  2.0 * u_wall - U[:,  0].reshape((lenU[0], 1))  # Moving Right (+u_wall)
