@@ -9,11 +9,11 @@ def _percentage_error(learned, expected):
     return f"{abs(learned - expected) / abs(expected) * 100:.8e}%"
 
 def write_markdown_report(path, coefficients, descriptions, data_shape,
-                          crop_shape, tol_best, train_error,
-                          validation_error, data_start, crop_settings,
-                          lam, l0_penalty, parameters=None,
-                          reference_coefficients=None, input_directory=None,
-                          data_shape_labels="(t, x, y)", velocity_label="u"):
+                        crop_shape, tol_best, train_error,
+                        validation_error, data_start, crop_settings,
+                        lam, l0_penalty, parameters=None,
+                        reference_coefficients=None, input_directory=None,
+                        data_shape_labels="(t, x, y)", velocity_label="u"):
     parameters = parameters or {
         "rho": (config.rho, "kg m$^{-3}$", "Fluid density"),
         "viscosity": (config.viscosity, "Pa s", "Dynamic viscosity"),
